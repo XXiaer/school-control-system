@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园信息统一管理系统</title>
+<meta name="description" content="学生与学院共用一个数据库的校园信息管理系统，学生用学号登录查看档案，管理员维护学院与成绩。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ==================== 登录 / 注册 ==================== -->
+<div id="authView" class="gate">
+  <div class="gate-inner">
+
+    <div class="gate-left">
+      <div class="gate-id">
+        <span class="mark" aria-hidden="true"></span>
+        <h1 class="wordmark">校园信息<br>统一管理系统</h1>
+      </div>
+      <p class="gate-lede">学生和学院共用一个库。学院下面还有学生时删不掉，账号跟着档案一起删。</p>
+    </div>
+
+    <div class="gate-right">
+    <div class="gate-panel">
+      <div class="tabs" role="tablist" aria-label="登录或注册">
+        <button class="tab active" data-auth-tab="login" type="button" role="tab" aria-selected="true">登录</button>
+        <button class="tab" data-auth-tab="register" type="button" role="tab" aria-selected="false">学生注册</button>
+      </div>
+
+      <form id="loginForm" class="gate-form">
+        <label class="field">
+          <span class="field-label">账号</span>
+          <input id="loginAccount" name="account" type="text" autocomplete="username" placeholder="学号，或 admin" required>
+        </label>
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="学生首次登录填手机号" required>
+        </label>
+        <p id="loginError" class="form-msg" role="alert" hidden></p>
+        <button class="btn btn-amber btn-wide" type="submit">登录</button>
+      </form>
+
+      <form id="registerForm" class="gate-form" hidden>
+        <p class="form-lead">注册要核对学籍：学号得在档案里，手机号得和档案一致。注册完账号是学号，密码是手机号。</p>
+        <label class="field">
+          <span class="field-label">学号</span>
+          <input id="regStuId" type="text" inputmode="numeric" autocomplete="off" placeholder="例如 2023210219" required>
+        </label>
+        <label class="field">
+          <span class="field-label">手机号</span>
+          <input id="regMobile" type="tel" inputmode="numeric" autocomplete="off" placeholder="档案里登记的手机号" required>
+        </label>
+        <label class="field">
+          <span class="field-label">确认手机号</span>
+          <input id="regMobile2" type="tel" inputmode="numeric" autocomplete="off" placeholder="再填一次" required>
+        </label>
+        <p id="registerMsg" class="form-msg" role="status" hidden></p>
+        <button class="btn btn-amber btn-wide" type="submit">注册</button>
+      </form>
+    </div>
+
+    <p class="gate-foot">管理员初始账号是 admin，初始密码是 admin123，登录后请立刻改掉。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 主界面 ==================== -->
+<div id="appView" class="app" hidden>
+  <header class="topbar">
+    <div class="topbar-id">
+      <span class="mark small" aria-hidden="true"></span>
+      <span class="topbar-name">校园信息统一管理系统</span>
+    </div>
+    <div class="topbar-tools">
+      <span id="dbBadge" class="chip">数据库</span>
+      <span id="whoami" class="who"></span>
+      <button id="btnPassword" class="btn btn-quiet" type="button">改密码</button>
+      <button id="btnLogout" class="btn btn-quiet" type="button">退出</button>
+    </div>
+  </header>
+
+  <!-- ---------- 管理员 ---------- -->
+  <div id="adminMain" class="work" hidden>
+    <aside class="rail">
+      <div class="rail-head">
+        <h2 class="rail-title">学院</h2>
+        <button id="btnAddCollege" class="btn btn-quiet btn-xs" type="button">新增</button>
+      </div>
+      <ul id="collegeList" class="rail-list"></ul>
+    </aside>
+
+    <main class="board">
+      <section class="readings" aria-label="总体情况">
+        <div id="statRow" class="readings-row"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-titles">
+            <h2 class="panel-title">学生档案</h2>
+          </div>
+          <div class="panel-actions">
+            <input id="searchInput" class="input" type="search" placeholder="搜姓名" aria-label="按姓名、学号、专业或辅导员搜索学生">
+            <select id="scoreFilter" class="input select" aria-label="按成绩筛选">
+              <option value="">全部成绩</option>
+              <option value="90-100">90 分以上</option>
+              <option value="80-89">80 到 89</option>
+              <option value="70-79">70 到 79</option>
+              <option value="60-69">60 到 69</option>
+              <option value="0-59">60 分以下</option>
+            </select>
+            <button id="btnAddStudent" class="btn btn-amber" type="button">新增学生</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table" id="studentTable">
+            <caption class="visually-hidden">学生档案列表</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-sort="stuId">学号</th>
+                <th scope="col" data-sort="stuName">姓名</th>
+                <th scope="col">性别</th>
+                <th scope="col" data-sort="major">专业</th>
+                <th scope="col">手机号</th>
+                <th scope="col">辅导员</th>
+                <th scope="col">生源地</th>
+                <th scope="col" data-sort="score" class="cell-num">成绩</th>
+                <th scope="col" data-sort="colId">学院</th>
+                <th scope="col" class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="studentBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <span id="pageInfo" class="pager-info"></span>
+          <div class="pager-btns">
+            <button id="btnPrev" class="btn btn-line btn-xs" type="button">上一页</button>
+            <button id="btnNext" class="btn btn-line btn-xs" type="button">下一页</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ---------- 学生 ---------- -->
+  <main id="studentMain" class="solo" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-titles">
+          <h2 class="panel-title">你在这一届的位置</h2>
+        </div>
+      </div>
+      <div id="studentStats" class="figures"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-titles">
+          <h2 class="panel-title">我的档案</h2>
+          <p class="panel-note">学号不能改。</p>
+        </div>
+      </div>
+      <div id="profileGrid" class="profile-grid"></div>
+
+      <form id="profileForm" class="profile-form">
+        <label class="field">
+          <span class="field-label">姓名</span>
+          <input id="pfName" type="text" autocomplete="name">
+        </label>
+        <label class="field">
+          <span class="field-label">手机号</span>
+          <input id="pfMobile" type="tel" inputmode="numeric" autocomplete="tel">
+        </label>
+        <label class="field">
+          <span class="field-label">生源地</span>
+          <input id="pfProvince" type="text" autocomplete="address-level1">
+        </label>
+        <button class="btn btn-amber" type="submit">保存修改</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== 弹窗 ==================== -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle" class="modal-title">标题</h2>
+      <button id="modalClose" class="btn btn-quiet btn-xs" type="button">关闭</button>
+    </div>
+    <form id="modalForm" class="modal-body"></form>
+    <div class="modal-foot">
+      <p id="modalMsg" class="form-msg" role="alert" hidden></p>
+      <div class="modal-foot-btns">
+        <button id="modalCancel" class="btn btn-line" type="button">取消</button>
+        <button id="modalSubmit" class="btn btn-amber" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

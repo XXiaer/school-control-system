@@ -1,0 +1,35 @@
+/* 自托管字体。Google Fonts 在国内打不开，运行时不再依赖任何外部域名。
+   Host Grotesk 承担阅读与标题，Atkinson Hyperlegible Mono 只写被系统记下来的值
+   （学号、成绩、手机号、计数）。它的斜杠零和带尾巴的一，正是这份档案要的。 */
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/host-grotesk-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/host-grotesk-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-mono-latin-500-normal.woff2") format("woff2");
+}

@@ -1,0 +1,10 @@
+lib/*.pem
+config/db.properties
+config/db.server.properties
+out/
+*.class
+.codeartsdoer/
+.hallmark/
+.merkle-snapshot.json
+*.log
+releases/
